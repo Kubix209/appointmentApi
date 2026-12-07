@@ -4,6 +4,7 @@ import com.example.medicalappointments.appointment.dto.AppointmentDto;
 import com.example.medicalappointments.appointment.dto.CreateAppointmentCommand;
 import com.example.medicalappointments.appointment.model.Appointment;
 import com.example.medicalappointments.appointment.sort.AppointmentSortField;
+import com.example.medicalappointments.appointment.validation.AppointmentTimeRule;
 import com.example.medicalappointments.common.exception.*;
 import com.example.medicalappointments.doctor.DoctorRepository;
 import com.example.medicalappointments.doctor.model.Doctor;
@@ -18,37 +19,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class AppointmentService {
 
-    private static final int FAMILY_MEDICINE_DURATION_MINUTES = 20;
-    private static final int SPECIALIST_DURATION_MINUTES = 30;
     private static final int MAX_BOOKING_DAYS = 30;
-    private static final int SLOT_INTERVAL_MINUTES = 10;
-    private static final int MAX_APPOINTMENT_DURATION_MINUTES =
-            Math.max(FAMILY_MEDICINE_DURATION_MINUTES, SPECIALIST_DURATION_MINUTES);
+    private static final int MAX_APPOINTMENT_DURATION_MINUTES = Specialization.maxDurationMinutes();
 
     private final AppointmentRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
-
-    private boolean hasAppointmentConflict(List<Appointment> appointments, LocalDateTime from, LocalDateTime to) {
-        for (Appointment appointment : appointments) {
-            LocalDateTime existingAppointmentFrom = appointment.getDateTime();
-            LocalDateTime existingAppointmentTo = appointment.getDateTime().plusMinutes(appointment.getDurationMinutes());
-            if (from.isBefore(existingAppointmentTo) &&
-                    to.isAfter(existingAppointmentFrom)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    private final List<AppointmentTimeRule> timeRules;
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public AppointmentDto save(CreateAppointmentCommand command) {
@@ -58,13 +42,7 @@ public class AppointmentService {
         Patient patient = patientRepository.findWithLockById(command.patientId()).orElseThrow(
                 () -> new EntityNotFoundException("Patient with Id " + command.patientId() + " does not exist"));
 
-        int durationMinutes;
-
-        if (doctor.getSpecialization() == (Specialization.FAMILY_MEDICINE)) {
-            durationMinutes = FAMILY_MEDICINE_DURATION_MINUTES;
-        } else {
-            durationMinutes = SPECIALIST_DURATION_MINUTES;
-        }
+        int durationMinutes = doctor.getSpecialization().getDurationMinutes();
 
         LocalDateTime from = command.dateTime();
 
@@ -72,28 +50,10 @@ public class AppointmentService {
             throw new BookingLimitExceededException("Appointment cannot be booked more than " + MAX_BOOKING_DAYS + " days in advance");
         }
 
-        LocalDateTime to = command.dateTime().plusMinutes(durationMinutes);
+        LocalDateTime to = from.plusMinutes(durationMinutes);
 
-        if (command.dateTime().getDayOfWeek() == DayOfWeek.SATURDAY ||
-                command.dateTime().getDayOfWeek() == DayOfWeek.SUNDAY) {
-            throw new OutsideWorkingHoursException("Appointment must be scheduled within working days");
-        }
-
-        if (from.toLocalTime().isBefore(LocalTime.of(8, 0)) ||
-                to.toLocalTime().isAfter(LocalTime.of(16, 0)) ||
-                !to.toLocalDate().equals(from.toLocalDate())) {
-            throw new OutsideWorkingHoursException("Appointment must be scheduled within working hours");
-        }
-
-        if (from.toLocalTime().isBefore(LocalTime.of(11, 30)) &&
-                to.toLocalTime().isAfter(LocalTime.of(11, 0))) {
-            throw new OutsideWorkingHoursException("Appointment must be scheduled within working hours");
-        }
-
-        if (from.getMinute() % SLOT_INTERVAL_MINUTES != 0 ||
-                from.getSecond() != 0 ||
-                from.getNano() != 0) {
-            throw new InvalidAppointmentTimeException("Appointment must start at a " + SLOT_INTERVAL_MINUTES + " minute interval");
+        for (AppointmentTimeRule rule : timeRules) {
+            rule.validate(from, to);
         }
 
         List<Appointment> doctorsAppointments = appointmentRepository.findAllByDoctorAndDateTimeGreaterThanAndDateTimeLessThan(
@@ -163,5 +123,17 @@ public class AppointmentService {
                 .map(AppointmentDto::fromEntity)
                 .toList();
     }
+
+    private boolean hasAppointmentConflict(List<Appointment> appointments, LocalDateTime from, LocalDateTime to) {
+        return appointments.stream()
+                .anyMatch(appointment -> {
+                    LocalDateTime existingAppointmentFrom = appointment.getDateTime();
+                    LocalDateTime existingAppointmentTo = existingAppointmentFrom
+                            .plusMinutes(appointment.getDurationMinutes());
+                    return from.isBefore(existingAppointmentTo) &&
+                            to.isAfter(existingAppointmentFrom);
+                });
+    }
+
 
 }

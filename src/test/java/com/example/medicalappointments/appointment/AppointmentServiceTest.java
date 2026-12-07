@@ -3,6 +3,10 @@ package com.example.medicalappointments.appointment;
 import com.example.medicalappointments.appointment.dto.AppointmentDto;
 import com.example.medicalappointments.appointment.dto.CreateAppointmentCommand;
 import com.example.medicalappointments.appointment.model.Appointment;
+import com.example.medicalappointments.appointment.validation.StartIntervalRule;
+import com.example.medicalappointments.appointment.validation.WorkingBreakRule;
+import com.example.medicalappointments.appointment.validation.WorkingDayRule;
+import com.example.medicalappointments.appointment.validation.WorkingHourRule;
 import com.example.medicalappointments.common.exception.*;
 import com.example.medicalappointments.doctor.DoctorRepository;
 import com.example.medicalappointments.doctor.model.Doctor;
@@ -10,6 +14,7 @@ import com.example.medicalappointments.doctor.model.Specialization;
 import com.example.medicalappointments.patient.PatientRepository;
 import com.example.medicalappointments.patient.model.Patient;
 import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -32,7 +37,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class AppointmentServiceTest {
 
-    @InjectMocks
     private AppointmentService appointmentService;
     @Mock
     private AppointmentRepository appointmentRepository;
@@ -42,6 +46,18 @@ public class AppointmentServiceTest {
     private PatientRepository patientRepository;
     @Captor
     private ArgumentCaptor<Appointment> appointmentCaptor;
+
+    @BeforeEach
+    void setAppointmentService() {
+        appointmentService = new AppointmentService(
+                appointmentRepository,
+                doctorRepository,
+                patientRepository,
+                List.of(new WorkingDayRule(),
+                        new WorkingHourRule(),
+                        new WorkingBreakRule(),
+                        new StartIntervalRule()));
+    }
 
     @Test
     void testSave_HappyPath_ResultsInFamilyMedicineAppointmentBeingSavedAtWorkingHoursStart() {
