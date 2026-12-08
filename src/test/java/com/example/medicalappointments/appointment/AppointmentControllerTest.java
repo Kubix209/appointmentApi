@@ -57,16 +57,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testSave_HappyPath_ResultsInFamilyMedicineAppointmentBeingCreated() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctor();
 
-        Patient savedPatient = patientRepository.save(Patient.builder()
-                .firstName("Janek")
-                .lastName("Kowalik")
-                .build());
+        Patient savedPatient = createPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(savedDoctor.getId())
@@ -107,16 +100,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testSave_HappyPath_ResultsInSpecialistAppointmentBeingCreated() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.CARDIOLOGY)
-                .build());
+        Doctor savedDoctor = createCardiologyDoctor();
 
-        Patient savedPatient = patientRepository.save(Patient.builder()
-                .firstName("Janek")
-                .lastName("Kowalik")
-                .build());
+        Patient savedPatient = createPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(savedDoctor.getId())
@@ -157,16 +143,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testSave_HappyPath_ResultsInAppointmentBeingCreatedBetweenExistingAppointments() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctor();
 
-        Patient savedPatient = patientRepository.save(Patient.builder()
-                .firstName("Janek")
-                .lastName("Kowalik")
-                .build());
+        Patient savedPatient = createPatient();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -318,12 +297,10 @@ public class AppointmentControllerTest {
 
     @Test
     void testSave_withDoctorDateUnavailable_resultsInConflict() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient1 = patientRepository.save(Patient.builder().build());
-        Patient savedPatient2 = patientRepository.save(Patient.builder().build());
+        Patient savedPatient1 = createPatientWithoutNames();
+        Patient savedPatient2 = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -358,15 +335,11 @@ public class AppointmentControllerTest {
 
     @Test
     void testSave_withPatientDateUnavailable_resultsInConflict() throws Exception {
-        Doctor savedDoctor1 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.CARDIOLOGY)
-                .build());
+        Doctor savedDoctor1 = createCardiologyDoctorWithoutNames();
 
-        Doctor savedDoctor2 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor2 = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient = patientRepository.save(Patient.builder().build());
+        Patient savedPatient = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -401,11 +374,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testSave_withAppointmentOutsideWorkingHours_resultsInUnprocessableContent() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient = patientRepository.save(Patient.builder().build());
+        Patient savedPatient = createPatientWithoutNames();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(savedDoctor.getId())
@@ -431,16 +402,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_HappyPath_ResultsInAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor1 = doctorRepository.save(Doctor.builder()
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor1 = createFamilyDoctor();
 
-        Patient savedPatient1 = patientRepository.save(Patient.builder()
-                .firstName("Janek")
-                .lastName("Kowalik")
-                .build());
+        Patient savedPatient1 = createPatient();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -493,17 +457,13 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withDoctorId_resultsInFilteredAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor1 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor1 = createFamilyDoctorWithoutNames();
 
-        Doctor savedDoctor2 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor2 = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient1 = patientRepository.save(Patient.builder().build());
+        Patient savedPatient1 = createPatientWithoutNames();
 
-        Patient savedPatient2 = patientRepository.save(Patient.builder().build());
+        Patient savedPatient2 = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -543,17 +503,13 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withPatientId_resultsInFilteredAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor1 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor1 = createFamilyDoctorWithoutNames();
 
-        Doctor savedDoctor2 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor2 = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient1 = patientRepository.save(Patient.builder().build());
+        Patient savedPatient1 = createPatientWithoutNames();
 
-        Patient savedPatient2 = patientRepository.save(Patient.builder().build());
+        Patient savedPatient2 = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -593,11 +549,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withReason_resultsInFilteredAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient = patientRepository.save(Patient.builder().build());
+        Patient savedPatient = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -637,11 +591,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withFrom_resultsInFilteredAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient = patientRepository.save(Patient.builder().build());
+        Patient savedPatient = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -682,11 +634,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withTo_resultsInFilteredAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient = patientRepository.save(Patient.builder().build());
+        Patient savedPatient = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -727,17 +677,13 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withAllFilters_resultsInFilteredAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor1 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor1 = createFamilyDoctorWithoutNames();
 
-        Doctor savedDoctor2 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor2 = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient1 = patientRepository.save(Patient.builder().build());
+        Patient savedPatient1 = createPatientWithoutNames();
 
-        Patient savedPatient2 = patientRepository.save(Patient.builder().build());
+        Patient savedPatient2 = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -823,7 +769,7 @@ public class AppointmentControllerTest {
                 .specialization(Specialization.FAMILY_MEDICINE)
                 .build());
 
-        Patient savedPatient = patientRepository.save(Patient.builder().build());
+        Patient savedPatient = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -856,9 +802,7 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withPatientLastNameDesc_resultsInSortedAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctorWithoutNames();
 
         Patient savedPatient1 = patientRepository.save(Patient.builder()
                 .lastName("Kowalski")
@@ -899,11 +843,9 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withDateTimeDesc_resultsInSortedAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient = patientRepository.save(Patient.builder().build());
+        Patient savedPatient = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -936,15 +878,11 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withDurationMinutesAsc_resultsInSortedAppointmentsBeingReturned() throws Exception {
-        Doctor savedDoctor1 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.CARDIOLOGY)
-                .build());
+        Doctor savedDoctor1 = createCardiologyDoctorWithoutNames();
 
-        Doctor savedDoctor2 = doctorRepository.save(Doctor.builder()
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build());
+        Doctor savedDoctor2 = createFamilyDoctorWithoutNames();
 
-        Patient savedPatient = patientRepository.save(Patient.builder().build());
+        Patient savedPatient = createPatientWithoutNames();
 
         LocalDate date = LocalDate.now()
                 .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
@@ -1010,5 +948,44 @@ public class AppointmentControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message")
                         .value("Start date must not be after end date"));
+    }
+
+    private Doctor createFamilyDoctor() {
+        return doctorRepository.save(Doctor.builder()
+                .firstName("Jan")
+                .lastName("Kowalski")
+                .specialization(Specialization.FAMILY_MEDICINE)
+                .build());
+    }
+
+    private Doctor createCardiologyDoctor() {
+        return doctorRepository.save(Doctor.builder()
+                .firstName("Jan")
+                .lastName("Kowalski")
+                .specialization(Specialization.CARDIOLOGY)
+                .build());
+    }
+
+    private Doctor createFamilyDoctorWithoutNames() {
+        return doctorRepository.save(Doctor.builder()
+                .specialization(Specialization.FAMILY_MEDICINE)
+                .build());
+    }
+
+    private Doctor createCardiologyDoctorWithoutNames() {
+        return doctorRepository.save(Doctor.builder()
+                .specialization(Specialization.CARDIOLOGY)
+                .build());
+    }
+
+    private Patient createPatient() {
+        return patientRepository.save(Patient.builder()
+                .firstName("Janek")
+                .lastName("Kowalik")
+                .build());
+    }
+
+    private Patient createPatientWithoutNames() {
+        return patientRepository.save(Patient.builder().build());
     }
 }
