@@ -1,9 +1,11 @@
 package com.example.medicalappointments.appointment;
 
 import com.example.medicalappointments.appointment.dto.AppointmentDto;
+import com.example.medicalappointments.appointment.dto.AppointmentSearchCriteria;
 import com.example.medicalappointments.appointment.dto.CreateAppointmentCommand;
 import com.example.medicalappointments.appointment.model.Appointment;
 import com.example.medicalappointments.appointment.sort.AppointmentSortField;
+import com.example.medicalappointments.appointment.specification.AppointmentSpecifications;
 import com.example.medicalappointments.appointment.validation.AppointmentTimeRule;
 import com.example.medicalappointments.common.exception.*;
 import com.example.medicalappointments.doctor.DoctorRepository;
@@ -80,9 +82,8 @@ public class AppointmentService {
     }
 
     @Transactional(readOnly = true)
-    public List<AppointmentDto> findAll(Long doctorId, Long patientId, LocalDateTime from, LocalDateTime to,
-                                        String reason, String sortBy, String direction) {
-        if (from != null && to != null && from.isAfter(to)) {
+    public List<AppointmentDto> findAll(AppointmentSearchCriteria criteria, String sortBy, String direction) {
+        if (criteria.from() != null && criteria.to() != null && criteria.from().isAfter(criteria.to())) {
             throw new InvalidDateRangeException("Start date must not be after end date");
         }
 
@@ -96,28 +97,8 @@ public class AppointmentService {
         }
 
         Sort sort = Sort.by(sortDirection, appointmentSortField.getProperty());
-        Specification<Appointment> specification = Specification.unrestricted();
 
-        if (doctorId != null) {
-            specification = specification.and((root, query, criteriaBuilder) ->
-                    criteriaBuilder.equal(root.get("doctor").get("id"), doctorId));
-        }
-        if (patientId != null) {
-            specification = specification.and((root, query, criteriaBuilder) ->
-                    criteriaBuilder.equal(root.get("patient").get("id"), patientId));
-        }
-        if (from != null) {
-            specification = specification.and((root, query, criteriaBuilder) ->
-                    criteriaBuilder.greaterThanOrEqualTo(root.get("dateTime"), from));
-        }
-        if (to != null) {
-            specification = specification.and((root, query, criteriaBuilder) ->
-                    criteriaBuilder.lessThanOrEqualTo(root.get("dateTime"), to));
-        }
-        if (reason != null) {
-            specification = specification.and((root, query, criteriaBuilder) ->
-                    criteriaBuilder.like(criteriaBuilder.lower(root.get("reason")), "%" + reason.toLowerCase() + "%"));
-        }
+        Specification<Appointment> specification = AppointmentSpecifications.fromCriteria(criteria);
 
         return appointmentRepository.findAll(specification, sort).stream()
                 .map(AppointmentDto::fromEntity)
@@ -134,6 +115,4 @@ public class AppointmentService {
                             to.isAfter(existingAppointmentFrom);
                 });
     }
-
-
 }

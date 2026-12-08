@@ -1,6 +1,7 @@
 package com.example.medicalappointments.appointment;
 
 import com.example.medicalappointments.appointment.dto.AppointmentDto;
+import com.example.medicalappointments.appointment.dto.AppointmentSearchCriteria;
 import com.example.medicalappointments.appointment.dto.CreateAppointmentCommand;
 import com.example.medicalappointments.appointment.model.Appointment;
 import com.example.medicalappointments.appointment.validation.StartIntervalRule;
@@ -434,12 +435,15 @@ public class AppointmentServiceTest {
                 any(Sort.class)))
                 .thenReturn(List.of(appointment1, appointment2));
 
+        AppointmentSearchCriteria criteria = new AppointmentSearchCriteria(
+                null,
+                null,
+                null,
+                null,
+                null);
+
         List<AppointmentDto> appointmentDtos = appointmentService.findAll(
-                null,
-                null,
-                null,
-                null,
-                null,
+                criteria,
                 "dateTime",
                 "asc");
 
@@ -481,12 +485,15 @@ public class AppointmentServiceTest {
                 any(Sort.class)))
                 .thenReturn(List.of());
 
+        AppointmentSearchCriteria criteria = new AppointmentSearchCriteria(
+                null,
+                null,
+                null,
+                null,
+                null);
+
         List<AppointmentDto> appointmentDtos = appointmentService.findAll(
-                null,
-                null,
-                null,
-                null,
-                null,
+                criteria,
                 "dateTime",
                 "asc");
 
@@ -1128,13 +1135,16 @@ public class AppointmentServiceTest {
 
         LocalDateTime to = from.minusHours(1);
 
+        AppointmentSearchCriteria criteria = new AppointmentSearchCriteria(
+                null,
+                null,
+                from,
+                to,
+                null);
+
         InvalidDateRangeException exception = assertThrows(InvalidDateRangeException.class,
                 () -> appointmentService.findAll(
-                        null,
-                        null,
-                        from,
-                        to,
-                        null,
+                        criteria,
                         "dateTime",
                         "asc"));
 

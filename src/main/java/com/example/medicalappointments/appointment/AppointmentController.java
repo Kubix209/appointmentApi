@@ -1,13 +1,13 @@
 package com.example.medicalappointments.appointment;
 
 import com.example.medicalappointments.appointment.dto.AppointmentDto;
+import com.example.medicalappointments.appointment.dto.AppointmentSearchCriteria;
 import com.example.medicalappointments.appointment.dto.CreateAppointmentCommand;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -25,13 +25,9 @@ public class AppointmentController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<AppointmentDto> findAll(@RequestParam(required = false) Long doctorId,
-                                        @RequestParam(required = false) Long patientId,
-                                        @RequestParam(required = false) LocalDateTime from,
-                                        @RequestParam(required = false) LocalDateTime to,
-                                        @RequestParam(required = false) String reason,
+    public List<AppointmentDto> findAll(@ModelAttribute AppointmentSearchCriteria criteria,
                                         @RequestParam(defaultValue = "dateTime") String sortBy,
                                         @RequestParam(defaultValue = "asc") String direction) {
-        return appointmentService.findAll(doctorId, patientId, from, to, reason, sortBy, direction);
+        return appointmentService.findAll(criteria, sortBy, direction);
     }
 }
