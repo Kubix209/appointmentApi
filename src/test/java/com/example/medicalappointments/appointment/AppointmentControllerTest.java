@@ -401,6 +401,21 @@ public class AppointmentControllerTest {
     }
 
     @Test
+    void testSave_withMalformedJson_resultsInBadRequest() throws Exception {
+        String requestBody = "{\"doctorId\":1,\"patientId\":10,";
+
+        mockMvc.perform(post("/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("Malformed JSON request"));
+
+        assertEquals(0, appointmentRepository.count());
+    }
+
+    @Test
     void testFindAll_HappyPath_ResultsInAppointmentsBeingReturned() throws Exception {
         Doctor savedDoctor1 = createFamilyDoctor();
 
@@ -948,6 +963,16 @@ public class AppointmentControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message")
                         .value("Start date must not be after end date"));
+    }
+
+    @Test
+    void testFindAll_withInvalidDoctorIdType_resultsInBadRequest() throws Exception {
+        mockMvc.perform(get("/appointments").param("doctorId", "abc"))
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.violations", hasSize(1)))
+                .andExpect(jsonPath("$.violations[0].field").value("doctorId"))
+                .andExpect(jsonPath("$.violations[0].message").value("INVALID_TYPE"));
     }
 
     private Doctor createFamilyDoctor() {
