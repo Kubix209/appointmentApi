@@ -18,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -36,7 +35,7 @@ public class AppointmentService {
     private final PatientRepository patientRepository;
     private final List<AppointmentTimeRule> timeRules;
 
-    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @Transactional
     public AppointmentDto save(CreateAppointmentCommand command) {
         Doctor doctor = doctorRepository.findWithLockById(command.doctorId()).orElseThrow(
                 () -> new EntityNotFoundException("Doctor with Id " + command.doctorId() + " does not exist"));
