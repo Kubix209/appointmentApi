@@ -6,6 +6,7 @@ import com.example.medicalappointments.common.exception.dto.ValidationExceptionD
 import com.example.medicalappointments.common.exception.dto.ViolationInfo;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -20,7 +21,15 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ValidationExceptionDto handleValidationException(MethodArgumentNotValidException exception) {
         List<ViolationInfo> violations = exception.getBindingResult().getFieldErrors().stream()
-                .map(fieldError -> new ViolationInfo(fieldError.getField(), fieldError.getDefaultMessage()))
+                .map(fieldError -> {
+                    String message = fieldError.getDefaultMessage();
+
+                    if ("typeMismatch".equals(fieldError.getCode())) {
+                        message = "INVALID_TYPE";
+                    }
+
+                    return new ViolationInfo(fieldError.getField(), message);
+                })
                 .toList();
         return new ValidationExceptionDto(violations);
     }
@@ -77,5 +86,11 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ExceptionDto handleInvalidDateRangeException(InvalidDateRangeException exception) {
         return new ExceptionDto(exception.getMessage());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ExceptionDto handleHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
+        return new ExceptionDto("Malformed JSON request");
     }
 }
