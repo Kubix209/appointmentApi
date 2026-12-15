@@ -88,12 +88,7 @@ public class AppointmentService {
 
         AppointmentSortField appointmentSortField = AppointmentSortField.fromSortBy(sortBy);
 
-        Sort.Direction sortDirection;
-        try {
-            sortDirection = Sort.Direction.fromString(direction);
-        } catch (IllegalArgumentException exception) {
-            throw new InvalidSortDirectionException("Invalid sort direction: " + direction);
-        }
+        Sort.Direction sortDirection = parseSortDirection(direction);
 
         Sort sort = Sort.by(sortDirection, appointmentSortField.getProperty());
 
@@ -113,5 +108,13 @@ public class AppointmentService {
                     return from.isBefore(existingAppointmentTo) &&
                             to.isAfter(existingAppointmentFrom);
                 });
+    }
+
+    private Sort.Direction parseSortDirection(String direction) {
+        try {
+            return Sort.Direction.fromString(direction);
+        } catch (IllegalArgumentException exception) {
+            throw new InvalidSortDirectionException("Invalid sort direction: " + direction);
+        }
     }
 }
