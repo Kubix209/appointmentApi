@@ -25,7 +25,7 @@ public class AppointmentController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<AppointmentDto> findAll(@ModelAttribute AppointmentSearchCriteria criteria,
+    public List<AppointmentDto> findAll(@Valid @ModelAttribute AppointmentSearchCriteria criteria,
                                         @RequestParam(defaultValue = "dateTime") String sortBy,
                                         @RequestParam(defaultValue = "asc") String direction) {
         return appointmentService.findAll(criteria, sortBy, direction);

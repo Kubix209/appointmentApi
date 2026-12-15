@@ -955,6 +955,30 @@ public class AppointmentControllerTest {
                 .andExpect(jsonPath("$.violations[0].message").value("INVALID_TYPE"));
     }
 
+    @Test
+    void testFindAll_withNegativeDoctorId_resultsInBadRequest() throws Exception {
+        mockMvc.perform(get("/appointments")
+                        .param("doctorId", "-5"))
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.violations", hasSize(1)))
+                .andExpect(jsonPath("$.violations[0].field").value("doctorId"))
+                .andExpect(jsonPath("$.violations[0].message")
+                        .value("NON_POSITIVE_VALUE"));
+    }
+
+    @Test
+    void testFindAll_withZeroPatientId_resultInBadRequest() throws Exception {
+        mockMvc.perform(get("/appointments")
+                .param("patientId", "0"))
+                .andDo(print())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.violations", hasSize(1)))
+                .andExpect(jsonPath("$.violations[0].field").value("patientId"))
+                .andExpect(jsonPath("$.violations[0].message")
+                        .value("NON_POSITIVE_VALUE"));
+    }
+
     private Doctor createFamilyDoctor() {
         return doctorRepository.save(Doctor.builder()
                 .firstName("Jan")
