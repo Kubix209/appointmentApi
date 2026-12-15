@@ -64,8 +64,7 @@ public class AppointmentControllerTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(savedDoctor.getId())
                 .patientId(savedPatient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -107,8 +106,7 @@ public class AppointmentControllerTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(savedDoctor.getId())
                 .patientId(savedPatient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(15, 30, 0, 0))
                 .reason("Ból w klatce piersiowej")
                 .build();
@@ -147,8 +145,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient = createPatient();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment existingAppointment1 = Appointment.builder()
                 .doctor(savedDoctor)
@@ -251,8 +248,7 @@ public class AppointmentControllerTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(1L)
                 .patientId(2L)
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 0, 0))
                 .reason("a".repeat(256))
                 .build();
@@ -276,8 +272,7 @@ public class AppointmentControllerTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(67L)
                 .patientId(1L)
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -302,8 +297,7 @@ public class AppointmentControllerTest {
         Patient savedPatient1 = createPatientWithoutNames();
         Patient savedPatient2 = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor)
@@ -341,8 +335,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor1)
@@ -381,8 +374,7 @@ public class AppointmentControllerTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(savedDoctor.getId())
                 .patientId(savedPatient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(15, 50, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -421,8 +413,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient1 = createPatient();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor1)
@@ -480,8 +471,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient2 = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor1)
@@ -526,8 +516,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient2 = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor1)
@@ -568,8 +557,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor)
@@ -610,8 +598,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor)
@@ -653,8 +640,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor)
@@ -700,8 +686,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient2 = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor1)
@@ -786,8 +771,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor1)
@@ -827,8 +811,7 @@ public class AppointmentControllerTest {
                 .lastName("Nowak")
                 .build());
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor)
@@ -862,8 +845,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor)
@@ -899,8 +881,7 @@ public class AppointmentControllerTest {
 
         Patient savedPatient = createPatientWithoutNames();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment savedAppointment1 = appointmentRepository.save(Appointment.builder()
                 .doctor(savedDoctor1)
@@ -951,8 +932,7 @@ public class AppointmentControllerTest {
 
     @Test
     void testFindAll_withInvalidDateRange_resultsInBadRequest() throws Exception {
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         mockMvc.perform(get("/appointments")
                         .param("from", date.atTime(10, 0, 0, 0)
@@ -1012,5 +992,9 @@ public class AppointmentControllerTest {
 
     private Patient createPatientWithoutNames() {
         return patientRepository.save(Patient.builder().build());
+    }
+
+    private LocalDate nextMonday() {
+        return LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
     }
 }

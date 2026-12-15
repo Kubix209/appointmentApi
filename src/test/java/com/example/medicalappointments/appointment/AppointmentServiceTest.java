@@ -68,8 +68,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -118,8 +117,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(15, 30, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -168,8 +166,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(10, 40, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -218,8 +215,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(11, 30, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -265,8 +261,7 @@ public class AppointmentServiceTest {
         Doctor doctor = createFirstFamilyDoctor();
         Patient patient = createFirstPatient();
 
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(11, 50, 0, 0);
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
@@ -338,8 +333,7 @@ public class AppointmentServiceTest {
         Patient patient1 = createFirstPatient();
         Patient patient2 = createSecondPatient();
 
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment appointment1 = Appointment.builder()
                 .id(100L)
@@ -525,8 +519,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(7, 50, 0, 0))
                 .build();
 
@@ -549,8 +542,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(15, 50, 0, 0))
                 .build();
 
@@ -573,8 +565,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(23, 50, 0, 0))
                 .build();
 
@@ -597,8 +588,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(11, 0, 0, 0))
                 .build();
 
@@ -621,8 +611,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(10, 50, 0, 0))
                 .build();
 
@@ -645,8 +634,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(11, 20, 0, 0))
                 .build();
 
@@ -669,8 +657,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 25, 0, 0))
                 .build();
 
@@ -693,8 +680,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 1, 0))
                 .build();
 
@@ -717,8 +703,7 @@ public class AppointmentServiceTest {
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 0, 1))
                 .build();
 
@@ -785,8 +770,7 @@ public class AppointmentServiceTest {
         Patient patient1 = createFirstPatient();
         Patient patient2 = createSecondPatient();
 
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(8, 0, 0, 0);
 
         Appointment appointment = Appointment.builder()
@@ -825,8 +809,7 @@ public class AppointmentServiceTest {
         Doctor doctor2 = createSecondFamilyDoctor();
         Patient patient = createFirstPatient();
 
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(8, 0, 0, 0);
 
         Appointment appointment = Appointment.builder()
@@ -865,8 +848,7 @@ public class AppointmentServiceTest {
         Patient patient1 = createFirstPatient();
         Patient patient2 = createSecondPatient();
 
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(8, 0, 0, 0);
 
         Appointment appointment = Appointment.builder()
@@ -905,8 +887,7 @@ public class AppointmentServiceTest {
         Patient patient1 = createFirstPatient();
         Patient patient2 = createSecondPatient();
 
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(9, 0, 0, 0);
 
         Appointment appointment = Appointment.builder()
@@ -941,8 +922,7 @@ public class AppointmentServiceTest {
 
     @Test
     void testFindAll_InvalidDateRange_InvalidDateRangeException() {
-        LocalDateTime from = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime from = nextMonday()
                 .atTime(10, 0, 0, 0);
 
         LocalDateTime to = from.minusHours(1);
@@ -1006,5 +986,9 @@ public class AppointmentServiceTest {
                 .lastName("Kaczmarek")
                 .specialization(Specialization.CARDIOLOGY)
                 .build();
+    }
+
+    private LocalDate nextMonday() {
+        return LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
     }
 }
