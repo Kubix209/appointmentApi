@@ -1,8 +1,13 @@
 package com.example.medicalappointments.appointment;
 
 import com.example.medicalappointments.appointment.dto.AppointmentDto;
+import com.example.medicalappointments.appointment.dto.AppointmentSearchCriteria;
 import com.example.medicalappointments.appointment.dto.CreateAppointmentCommand;
 import com.example.medicalappointments.appointment.model.Appointment;
+import com.example.medicalappointments.appointment.validation.StartIntervalRule;
+import com.example.medicalappointments.appointment.validation.WorkingBreakRule;
+import com.example.medicalappointments.appointment.validation.WorkingDayRule;
+import com.example.medicalappointments.appointment.validation.WorkingHourRule;
 import com.example.medicalappointments.common.exception.*;
 import com.example.medicalappointments.doctor.DoctorRepository;
 import com.example.medicalappointments.doctor.model.Doctor;
@@ -10,6 +15,7 @@ import com.example.medicalappointments.doctor.model.Specialization;
 import com.example.medicalappointments.patient.PatientRepository;
 import com.example.medicalappointments.patient.model.Patient;
 import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -32,7 +38,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class AppointmentServiceTest {
 
-    @InjectMocks
     private AppointmentService appointmentService;
     @Mock
     private AppointmentRepository appointmentRepository;
@@ -43,26 +48,27 @@ public class AppointmentServiceTest {
     @Captor
     private ArgumentCaptor<Appointment> appointmentCaptor;
 
+    @BeforeEach
+    void setAppointmentService() {
+        appointmentService = new AppointmentService(
+                appointmentRepository,
+                doctorRepository,
+                patientRepository,
+                List.of(new WorkingDayRule(),
+                        new WorkingHourRule(),
+                        new WorkingBreakRule(),
+                        new StartIntervalRule()));
+    }
+
     @Test
     void testSave_HappyPath_ResultsInFamilyMedicineAppointmentBeingSavedAtWorkingHoursStart() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .firstName("Janek")
-                .lastName("Kowalewski")
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -105,24 +111,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_HappyPath_ResultsInSpecialistAppointmentBeingSavedAtWorkingHoursEnd() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.CARDIOLOGY)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .firstName("Janek")
-                .lastName("Kowalewski")
-                .build();
+        Doctor doctor = createFirstCardiologyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(15, 30, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -165,24 +160,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_HappyPath_ResultsInAppointmentBeingSavedAtBreakStart() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .firstName("Janek")
-                .lastName("Kowalewski")
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(10, 40, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -225,24 +209,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_HappyPath_ResultsInAppointmentBeingSavedAtBreakEnd() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.CARDIOLOGY)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .firstName("Janek")
-                .lastName("Kowalewski")
-                .build();
+        Doctor doctor = createFirstCardiologyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(11, 30, 0, 0))
                 .reason("Ból głowy")
                 .build();
@@ -285,21 +258,10 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_HappyPath_ResultsInAppointmentBeingSavedAfterExistingAppointment() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
-        Patient patient = Patient.builder()
-                .id(10L)
-                .firstName("Janek")
-                .lastName("Kowalewski")
-                .build();
-
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(11, 50, 0, 0);
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
@@ -366,34 +328,12 @@ public class AppointmentServiceTest {
 
     @Test
     void testFindAll_HappyPath_ResultsInAppointmentDtosBeingReturned() {
-        Doctor doctor1 = Doctor.builder()
-                .id(1L)
-                .firstName("Janusz")
-                .lastName("Kowalik")
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
+        Doctor doctor1 = createFirstFamilyDoctor();
+        Doctor doctor2 = createSecondFamilyDoctor();
+        Patient patient1 = createFirstPatient();
+        Patient patient2 = createSecondPatient();
 
-        Doctor doctor2 = Doctor.builder()
-                .id(2L)
-                .firstName("Jan")
-                .lastName("Kowalski")
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient1 = Patient.builder()
-                .id(10L)
-                .firstName("Janek")
-                .lastName("Kowalewski")
-                .build();
-
-        Patient patient2 = Patient.builder()
-                .id(11L)
-                .firstName("Januszek")
-                .lastName("Kowalikowski")
-                .build();
-
-        LocalDate date = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        LocalDate date = nextMonday();
 
         Appointment appointment1 = Appointment.builder()
                 .id(100L)
@@ -418,12 +358,15 @@ public class AppointmentServiceTest {
                 any(Sort.class)))
                 .thenReturn(List.of(appointment1, appointment2));
 
+        AppointmentSearchCriteria criteria = new AppointmentSearchCriteria(
+                null,
+                null,
+                null,
+                null,
+                null);
+
         List<AppointmentDto> appointmentDtos = appointmentService.findAll(
-                null,
-                null,
-                null,
-                null,
-                null,
+                criteria,
                 "dateTime",
                 "asc");
 
@@ -465,12 +408,15 @@ public class AppointmentServiceTest {
                 any(Sort.class)))
                 .thenReturn(List.of());
 
+        AppointmentSearchCriteria criteria = new AppointmentSearchCriteria(
+                null,
+                null,
+                null,
+                null,
+                null);
+
         List<AppointmentDto> appointmentDtos = appointmentService.findAll(
-                null,
-                null,
-                null,
-                null,
-                null,
+                criteria,
                 "dateTime",
                 "asc");
 
@@ -499,9 +445,7 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_PatientNotFound_EntityNotFoundException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
@@ -521,14 +465,8 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_Saturday_OutsideWorkingHoursException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
@@ -551,14 +489,8 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_Sunday_OutsideWorkingHoursException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
@@ -581,20 +513,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_BeforeWorkingHours_OutsideWorkingHoursException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(7, 50, 0, 0))
                 .build();
 
@@ -611,20 +536,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_EndsAfterWorkingHours_OutsideWorkingHoursException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(15, 50, 0, 0))
                 .build();
 
@@ -641,20 +559,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_AppointmentCrossesMidnight_OutsideWorkingHoursException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(23, 50, 0, 0))
                 .build();
 
@@ -671,20 +582,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_DuringBreak_OutsideWorkingHoursException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(11, 0, 0, 0))
                 .build();
 
@@ -701,20 +605,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_OverlappingBreakStart_OutsideWorkingHoursException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(10, 50, 0, 0))
                 .build();
 
@@ -731,20 +628,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_OverlappingBreakEnd_OutsideWorkingHoursException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(11, 20, 0, 0))
                 .build();
 
@@ -761,20 +651,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_InvalidMinute_InvalidAppointmentTimeException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 25, 0, 0))
                 .build();
 
@@ -791,20 +674,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_InvalidSecond_InvalidAppointmentTimeException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 1, 0))
                 .build();
 
@@ -821,20 +697,13 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_InvalidNano_InvalidAppointmentTimeException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
                 .patientId(patient.getId())
-                .dateTime(LocalDate.now()
-                        .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .dateTime(nextMonday()
                         .atTime(8, 0, 0, 1))
                 .build();
 
@@ -851,14 +720,8 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_BookingLimitExceeded_BookingLimitExceededException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
@@ -879,14 +742,8 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_AppointmentNotInFuture_AppointmentNotInFutureException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient = createFirstPatient();
 
         CreateAppointmentCommand command = CreateAppointmentCommand.builder()
                 .doctorId(doctor.getId())
@@ -909,21 +766,11 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_DoctorConflict_AppointmentConflictException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient1 = createFirstPatient();
+        Patient patient2 = createSecondPatient();
 
-        Patient patient1 = Patient.builder()
-                .id(10L)
-                .build();
-
-        Patient patient2 = Patient.builder()
-                .id(11L)
-                .build();
-
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(8, 0, 0, 0);
 
         Appointment appointment = Appointment.builder()
@@ -958,22 +805,11 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_PatientConflict_AppointmentConflictException() {
-        Doctor doctor1 = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
+        Doctor doctor1 = createFirstFamilyDoctor();
+        Doctor doctor2 = createSecondFamilyDoctor();
+        Patient patient = createFirstPatient();
 
-        Doctor doctor2 = Doctor.builder()
-                .id(2L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
-
-        Patient patient = Patient.builder()
-                .id(10L)
-                .build();
-
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(8, 0, 0, 0);
 
         Appointment appointment = Appointment.builder()
@@ -1008,21 +844,11 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_OverlappingStart_AppointmentConflictException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient1 = createFirstPatient();
+        Patient patient2 = createSecondPatient();
 
-        Patient patient1 = Patient.builder()
-                .id(10L)
-                .build();
-
-        Patient patient2 = Patient.builder()
-                .id(11L)
-                .build();
-
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(8, 0, 0, 0);
 
         Appointment appointment = Appointment.builder()
@@ -1057,21 +883,11 @@ public class AppointmentServiceTest {
 
     @Test
     void testSave_OverlappingEnd_AppointmentConflictException() {
-        Doctor doctor = Doctor.builder()
-                .id(1L)
-                .specialization(Specialization.FAMILY_MEDICINE)
-                .build();
+        Doctor doctor = createFirstFamilyDoctor();
+        Patient patient1 = createFirstPatient();
+        Patient patient2 = createSecondPatient();
 
-        Patient patient1 = Patient.builder()
-                .id(10L)
-                .build();
-
-        Patient patient2 = Patient.builder()
-                .id(11L)
-                .build();
-
-        LocalDateTime dateTime = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime dateTime = nextMonday()
                 .atTime(9, 0, 0, 0);
 
         Appointment appointment = Appointment.builder()
@@ -1106,24 +922,73 @@ public class AppointmentServiceTest {
 
     @Test
     void testFindAll_InvalidDateRange_InvalidDateRangeException() {
-        LocalDateTime from = LocalDate.now()
-                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        LocalDateTime from = nextMonday()
                 .atTime(10, 0, 0, 0);
 
         LocalDateTime to = from.minusHours(1);
 
+        AppointmentSearchCriteria criteria = new AppointmentSearchCriteria(
+                null,
+                null,
+                from,
+                to,
+                null);
+
         InvalidDateRangeException exception = assertThrows(InvalidDateRangeException.class,
                 () -> appointmentService.findAll(
-                        null,
-                        null,
-                        from,
-                        to,
-                        null,
+                        criteria,
                         "dateTime",
                         "asc"));
 
         verifyNoInteractions(appointmentRepository);
 
         assertEquals("Start date must not be after end date", exception.getMessage());
+    }
+
+    private Patient createFirstPatient() {
+        return Patient.builder()
+                .id(10L)
+                .firstName("Adam")
+                .lastName("Nowak")
+                .build();
+    }
+
+    private Patient createSecondPatient() {
+        return Patient.builder()
+                .id(11L)
+                .firstName("Piotr")
+                .lastName("Zieliński")
+                .build();
+    }
+
+    private Doctor createFirstFamilyDoctor() {
+        return Doctor.builder()
+                .id(1L)
+                .firstName("Jan")
+                .lastName("Kowalski")
+                .specialization(Specialization.FAMILY_MEDICINE)
+                .build();
+    }
+
+    private Doctor createSecondFamilyDoctor() {
+        return Doctor.builder()
+                .id(2L)
+                .firstName("Januszek")
+                .lastName("Januszeski")
+                .specialization(Specialization.FAMILY_MEDICINE)
+                .build();
+    }
+
+    private Doctor createFirstCardiologyDoctor() {
+        return Doctor.builder()
+                .id(3L)
+                .firstName("Andrzej")
+                .lastName("Kaczmarek")
+                .specialization(Specialization.CARDIOLOGY)
+                .build();
+    }
+
+    private LocalDate nextMonday() {
+        return LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
     }
 }
