@@ -71,10 +71,6 @@ public class AppointmentService {
             throw new AppointmentConflictException("Patient is not available at the selected time");
         }
 
-        if (!from.isAfter(LocalDateTime.now())) {
-            throw new AppointmentNotInFutureException("Appointment must be scheduled in the future");
-        }
-
         Appointment appointment = CreateAppointmentCommand.toEntity(command, doctor, patient, durationMinutes);
         Appointment savedAppointment = appointmentRepository.save(appointment);
         return AppointmentDto.fromEntity(savedAppointment);
